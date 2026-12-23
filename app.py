@@ -221,11 +221,15 @@ if page == "Digit Recognition":
         "📁 Upload an Image"
     ])
 
-    # DRAWING SECTION
+    # DRAWING SECTION    
+
     with tab1:
 
         st.subheader("Drawing Board")
         st.caption("Draw one digit between 0 and 9.")
+
+        if "canvas_version" not in st.session_state:
+            st.session_state.canvas_version = 0
 
         canvas_result = st_canvas(
             fill_color="rgba(0, 0, 0, 0)",
@@ -235,10 +239,26 @@ if page == "Digit Recognition":
             height=280,
             width=280,
             drawing_mode="freedraw",
-            key="digit_canvas"
+            display_toolbar=False,
+            key=f"digit_canvas_{st.session_state.canvas_version}"
         )
 
-        if st.button("Predict Drawn Digit", key="draw_predict"):
+        col1, col2 = st.columns([1, 2])
+
+        with col1:
+            if st.button("🗑️ Clear Drawing", use_container_width=True):
+                st.session_state.canvas_version += 1
+                st.rerun()
+
+        with col2:
+            predict_clicked = st.button(
+                "✏️ Predict Digit",
+                key="draw_predict",
+                type="primary",
+                use_container_width=True
+            )
+
+        if predict_clicked:
 
             if canvas_result.image_data is not None:
 
@@ -253,15 +273,18 @@ if page == "Digit Recognition":
 
                 processed, display_image = preprocess_image(image)
 
-                prediction = model.predict(processed)[0]
+                if np.max(processed) == 0:
+                    st.warning("Please draw a digit first.")
+                else:
+                    prediction = model.predict(processed)[0]
 
-                st.success(f"Predicted Digit: {prediction}")
+                    st.success(f"Predicted Digit: {prediction}")
 
-                st.image(
-                    display_image,
-                    caption="Processed MNIST Image",
-                    width=150
-                )
+                    st.image(
+                        display_image,
+                        caption="Processed MNIST Image",
+                        width=150
+                    )
 
             else:
                 st.warning("Please draw a digit first.")
@@ -315,9 +338,14 @@ elif page == "Model Information":
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric("Dataset", "MNIST")
-    col2.metric("Classes", "10")
-    col3.metric("Image Size", "28 × 28")
+    with col1:
+        st.metric("Dataset", "MNIST", border=True)
+
+    with col2:
+        st.metric("Classes", "10", border=True)
+
+    with col3:
+        st.metric("Image Size", "28 × 28", border=True)
 
     st.markdown("### Machine Learning Algorithm")
 
