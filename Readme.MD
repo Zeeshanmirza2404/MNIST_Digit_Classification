@@ -6,7 +6,7 @@ Draw a digit directly on the drawing board or upload an image and let the model 
 
 ## 🚀 Live Application
 
-**Try:** [Draw2Digit](https://draw2digit.streamlit.app/)]
+**Try:** [Draw2Digit](https://draw2digit.streamlit.app/)
 
 ## 📸 Application Preview
 
